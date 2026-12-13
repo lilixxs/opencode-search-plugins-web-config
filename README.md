@@ -1,6 +1,7 @@
 # opencode-search-plugins-web-config
 
 这是 `opencode-search-plugin` 的配置页：仓库根目录的 `index.html`，样式和脚本都在里面。双击就能打开，完全离线，不构建、不起本地服务。
+线上直接打开：<https://lilixxs.github.io/opencode-search-plugins-web-config/>。
 
 ## 适用版本
 
