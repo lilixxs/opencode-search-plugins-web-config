@@ -5482,6 +5482,7 @@ window.OSP_DATA = {
     eolMap: [],
     composing: false,
     gutterCount: 0,
+    poolScroll: 0,
   };
   OSP.lang = S.lang;
 
@@ -6690,6 +6691,7 @@ window.OSP_DATA = {
     S.linkRange = null;
     S.revealEnv = false;
     S.varQuery = "";
+    S.poolScroll = 0;
     renderAll();
     return { ok: true };
   }
@@ -6853,6 +6855,7 @@ window.OSP_DATA = {
       S.routePending = null;
       S.linkField = null;
       S.linkRange = null;
+      S.poolScroll = 0;
       renderAll();
       toast(t("new.done"));
     });
@@ -7582,10 +7585,21 @@ window.OSP_DATA = {
   function renderForm() {
     var root = U.$("steps");
     if (!root) return;
+    // The provider grid owns its own scrollbar. Replacing the form DOM would
+    // otherwise reset it to the top on every toggle/mode change. Keep the last
+    // visible position; a hidden step 1 (for example while step 2 is open)
+    // must not overwrite it with 0.
+    var oldGrid = root.querySelector(".providers");
+    if (oldGrid && oldGrid.offsetHeight > 0) S.poolScroll = oldGrid.scrollTop;
     root.innerHTML = step1() + step2() + step3();
     var keyInput = U.$("key-input");
     if (keyInput && S.detailProvider) keyInput.value = S.keys[S.detailProvider] || "";
     U.applyStatic();
+    var freshGrid = root.querySelector(".providers");
+    if (freshGrid && freshGrid.offsetHeight > 0) {
+      var max = Math.max(0, freshGrid.scrollHeight - freshGrid.clientHeight);
+      freshGrid.scrollTop = Math.min(S.poolScroll || 0, max);
+    }
     // Link classes are rebuilt after the DOM replacement.
     if (S.linkField) {
       var node = U.$("var-list");
